@@ -1,7 +1,17 @@
 name: Gentoo Psi stack audit
 on:
   push:
-    branches: [master, update-psi-matterleast-20261210]
+    branches: [master]
+  pull_request:
+    paths:
+      - '.github/workflows/psi-stack-audit.yml'
+      - '.github/scripts/resolve-psi-stack.py'
+      - 'app-crypt/qca/**'
+      - 'net-libs/iris/**'
+      - 'net-libs/jdns/**'
+      - 'net-im/matterleast/**'
+      - 'net-im/psi*/**'
+      - 'eclass/psi-plugin.eclass'
   workflow_dispatch:
 permissions:
   contents: read
@@ -33,12 +43,21 @@ jobs:
           priority = 100
           auto-sync = no
           REPOS
+          # Model a desktop USE configuration consistently across transitive dependencies.
+          printf '\nUSE="${USE} X"\n' >> /etc/portage/make.conf
+          # No hardware drivers are needed for a dependency-only CI check.
+          printf '\nVIDEO_CARDS="vmware"\n' >> /etc/portage/make.conf
           export ACCEPT_KEYWORDS="~amd64"
           export ACCEPT_LICENSE="*"
           export FEATURES="-ipc-sandbox -network-sandbox -pid-sandbox"
           cat >/etc/portage/package.use/psi-audit <<'USE'
           dev-qt/qtbase X gui widgets dbus network concurrent sql sqlite ssl icu xml
-          x11-libs/libxkbcommon X
+          media-video/pipewire gstreamer
+          media-libs/freetype harfbuzz png
+          media-libs/mesa -llvm -opencl -vulkan
+          media-libs/libglvnd X
+          media-plugins/alsa-plugins pulseaudio
+          app-crypt/gcr gtk
           dev-libs/qtkeychain keyring
           sys-libs/zlib minizip
           net-libs/libsrtp:2 openssl -nss
@@ -51,7 +70,7 @@ jobs:
           USE
           flags=$(sed -n 's/^IUSE="\(.*\)"/\1/p' /var/db/repos/rion/net-im/psi-plugins-meta/psi-plugins-meta-1.6.3.ebuild)
           echo "net-im/psi-plugins-meta -extras $(echo "$flags" | sed 's/^extras //')" >>/etc/portage/package.use/psi-audit
-          emerge --pretend --verbose --oneshot --backtrack=50 --autounmask=n '=net-im/matterleast-3.0::rion' '=net-im/psi-1.6_rc1::rion' '=net-libs/jdns-3.1.4::rion' '=net-libs/iris-1.6.6::rion' '=app-crypt/qca-3.5.0::rion' '=net-im/psimedia-1.2.3::rion' '=net-im/psi-plugins-meta-1.6.3::rion'
+          python3 /var/db/repos/rion/.github/scripts/resolve-psi-stack.py '=net-im/matterleast-3.0::rion' '=net-im/psi-1.6_rc1::rion' '=net-libs/jdns-3.1.4::rion' '=net-libs/iris-1.6.6::rion' '=app-crypt/qca-3.5.0::rion' '=net-im/psimedia-1.2.3::rion' '=net-im/psi-plugins-meta-1.6.3::rion'
           for path in /var/db/repos/rion/{net-im/psi*,net-im/matterleast,net-im/psimedia,net-libs/iris,net-libs/jdns,app-crypt/qca}/*-9999.ebuild; do
             [[ -f "$path" ]] || continue
             category=$(basename "$(dirname "$(dirname "$path")")")
@@ -62,5 +81,5 @@ jobs:
             [[ -f "$path" ]] || continue
             echo "net-im/$(basename "$(dirname "$path")") extras" >>/etc/portage/package.use/psi-audit
           done
-          emerge --pretend --verbose --oneshot --backtrack=50 --autounmask=n '=net-im/matterleast-9999::rion' '=net-im/psi-9999::rion' '=net-libs/jdns-9999::rion' '=net-libs/iris-9999::rion' '=app-crypt/qca-9999::rion' '=net-im/psimedia-9999::rion' '=net-im/psi-plugins-meta-9999::rion'
+          python3 /var/db/repos/rion/.github/scripts/resolve-psi-stack.py '=net-im/matterleast-9999::rion' '=net-im/psi-9999::rion' '=net-libs/jdns-9999::rion' '=net-libs/iris-9999::rion' '=app-crypt/qca-9999::rion' '=net-im/psimedia-9999::rion' '=net-im/psi-plugins-meta-9999::rion'
           GENTOO
