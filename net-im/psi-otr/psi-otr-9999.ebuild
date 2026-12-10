@@ -8,11 +8,5 @@ inherit psi-plugin
 DESCRIPTION="Psi plugin for OTR message ecnryption"
 HOMEPAGE="http://public.tfh-berlin.de/~s30935/"
 
-KEYWORDS=""
-IUSE=""
-
-DEPEND="
-	app-text/htmltidy
-	net-libs/libotr
-"
+DEPEND="app-crypt/qca:3"
 RDEPEND="${DEPEND}"

@@ -37,7 +37,7 @@ src_configure() {
 		-DUSE_PSI=ON
 		-DBUILD_DEMO=$(usex demo)
 		-DBUILD_PSIPLUGIN=$(usex psi)
-		-DQT_DEFAULT_MAJOR_VERSION=6
+		-DUSE_QT6=ON
 	)
 	cmake_src_configure
 }
