@@ -1,0 +1,66 @@
+name: Gentoo Psi stack audit
+on:
+  push:
+    branches: [master, update-psi-matterleast-20261210]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  portage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bash syntax
+        run: |
+          set -euo pipefail
+          find app-crypt/qca net-libs/iris net-libs/jdns net-im -name '*.ebuild' \( -name 'psi*.ebuild' -o -name 'qca*.ebuild' -o -name 'iris*.ebuild' -o -name 'jdns*.ebuild' -o -name 'matterleast*.ebuild' \) -print0 | xargs -0 -n1 bash -n
+          bash -n eclass/psi-plugin.eclass
+      - name: Resolve release and live packages in official Gentoo stage3
+        run: |
+          set -euo pipefail
+          docker create -v /var/db/repos/gentoo --name portage gentoo/portage:latest /bin/true
+          docker run -i --rm --volumes-from portage -v "$PWD:/var/db/repos/rion:ro" gentoo/stage3:latest /bin/bash -s <<'GENTOO'
+          set -euo pipefail
+          mkdir -p /etc/portage/repos.conf /etc/portage/package.use /etc/portage/package.accept_keywords
+          cat >/etc/portage/repos.conf/rion.conf <<'REPOS'
+          [gentoo]
+          location = /var/db/repos/gentoo
+          auto-sync = no
+          [rion]
+          location = /var/db/repos/rion
+          masters = gentoo
+          priority = 100
+          auto-sync = no
+          REPOS
+          export ACCEPT_KEYWORDS="~amd64"
+          export ACCEPT_LICENSE="*"
+          export FEATURES="-ipc-sandbox -network-sandbox -pid-sandbox"
+          cat >/etc/portage/package.use/psi-audit <<'USE'
+          dev-qt/qtbase X gui widgets dbus network concurrent sql sqlite ssl icu xml
+          x11-libs/libxkbcommon X
+          dev-libs/qtkeychain keyring
+          sys-libs/zlib minizip
+          net-libs/libsrtp:2 openssl -nss
+          net-libs/jdns qt6 tools
+          net-libs/iris omemo sctp
+          app-crypt/qca:3 ssl botan gcrypt gpg logger nss pkcs11 sasl softstore
+          net-im/matterleast calls multimedia X
+          net-im/psi X dbus keyring hunspell -aspell -enchant -extras -iconsets
+          net-im/psimedia psi X wayland -extras -demo
+          USE
+          flags=$(sed -n 's/^IUSE="\(.*\)"/\1/p' /var/db/repos/rion/net-im/psi-plugins-meta/psi-plugins-meta-1.6.3.ebuild)
+          echo "net-im/psi-plugins-meta -extras $(echo "$flags" | sed 's/^extras //')" >>/etc/portage/package.use/psi-audit
+          emerge --pretend --verbose --oneshot --backtrack=50 --autounmask=n '=net-im/matterleast-3.0::rion' '=net-im/psi-1.6_rc1::rion' '=net-libs/jdns-3.1.4::rion' '=net-libs/iris-1.6.6::rion' '=app-crypt/qca-3.5.0::rion' '=net-im/psimedia-1.2.3::rion' '=net-im/psi-plugins-meta-1.6.3::rion'
+          for path in /var/db/repos/rion/{net-im/psi*,net-im/matterleast,net-im/psimedia,net-libs/iris,net-libs/jdns,app-crypt/qca}/*-9999.ebuild; do
+            [[ -f "$path" ]] || continue
+            category=$(basename "$(dirname "$(dirname "$path")")")
+            echo "=$category/$(basename "$path" .ebuild)::rion **"
+          done >/etc/portage/package.accept_keywords/psi-audit
+          sed -i 's/-extras/extras/g; s/-iconsets/iconsets/g' /etc/portage/package.use/psi-audit
+          for path in /var/db/repos/rion/net-im/psi-*/*-9999.ebuild; do
+            [[ -f "$path" ]] || continue
+            echo "net-im/$(basename "$(dirname "$path")") extras" >>/etc/portage/package.use/psi-audit
+          done
+          emerge --pretend --verbose --oneshot --backtrack=50 --autounmask=n '=net-im/matterleast-9999::rion' '=net-im/psi-9999::rion' '=net-libs/jdns-9999::rion' '=net-libs/iris-9999::rion' '=app-crypt/qca-9999::rion' '=net-im/psimedia-9999::rion' '=net-im/psi-plugins-meta-9999::rion'
+          GENTOO

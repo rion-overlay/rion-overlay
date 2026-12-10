@@ -1,9 +1,8 @@
-# Copyright 1999-2018 Gentoo Foundation
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
 
 inherit psi-plugin
 
-DESCRIPTION="Psi plugin for client version masking"
-
+DESCRIPTION="Psi plugin: Client version masking"

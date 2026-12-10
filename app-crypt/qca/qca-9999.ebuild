@@ -3,15 +3,21 @@
 
 EAPI=8
 
-inherit cmake git-r3 out-of-source-utils
+inherit cmake out-of-source-utils qt-utils
 
 DESCRIPTION="Qt Cryptographic Architecture (QCA), Psi fork"
 HOMEPAGE="https://github.com/psi-im/qca"
-EGIT_REPO_URI="https://github.com/psi-im/qca.git"
+if [[ ${PV} == 9999 ]]; then
+	inherit git-r3
+	EGIT_MIN_CLONE_TYPE="single+tags"
+	EGIT_REPO_URI="https://github.com/psi-im/qca.git"
+else
+	SRC_URI="https://github.com/psi-im/qca/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz"
+	KEYWORDS="~amd64"
+fi
 
 LICENSE="LGPL-2.1"
 SLOT="3"
-KEYWORDS=""
 IUSE="botan debug doc examples gcrypt gpg logger nss pkcs11 sasl softstore +ssl test"
 
 RESTRICT="!test? ( test )"
@@ -23,8 +29,8 @@ RDEPEND="
 	gpg? ( app-crypt/gnupg )
 	nss? ( dev-libs/nss )
 	pkcs11? (
-		>=dev-libs/openssl-1.1
-		dev-libs/pkcs11-helper
+		>=dev-libs/openssl-1.1:=
+		dev-libs/pkcs11-helper:=
 	)
 	sasl? ( dev-libs/cyrus-sasl:2 )
 	ssl? ( >=dev-libs/openssl-1.1:= )
@@ -36,7 +42,6 @@ BDEPEND="
 	virtual/pkgconfig
 	doc? (
 		app-text/doxygen[dot]
-		virtual/latex-base
 	)
 "
 
@@ -45,10 +50,17 @@ qca_plugin_use() {
 }
 
 src_configure() {
+	if use debug; then
+		CMAKE_BUILD_TYPE=Debug
+	fi
 	local mycmakeargs=(
 		-DBUILD_WITH_QT6=ON
 		-DBUILD_SHARED_LIBS=ON
+		-DBUILD_OSSL_STATIC_PROVIDER=OFF
+		-DBUILD_PLUGINS=none
 		-DQCA_SUFFIX=qt6
+		-DLIB_SUFFIX=$(get_libdir | sed 's/^lib//')
+		-DQCA_FEATURE_INSTALL_DIR="${EPREFIX}$(qt_get_mkspecsdir 6)/features"
 		$(qca_plugin_use botan)
 		$(qca_plugin_use gcrypt)
 		$(qca_plugin_use gpg gnupg)
@@ -59,13 +71,17 @@ src_configure() {
 		$(qca_plugin_use softstore)
 		$(qca_plugin_use ssl ossl)
 		-DBUILD_TESTS=$(usex test)
+		-DBUILD_TOOLS=ON
 	)
+	[[ ${PV} != 9999 ]] && mycmakeargs+=( -DQCA_VERSION="${PV}" )
 	cmake_src_configure
 }
 
 src_compile() {
 	cmake_src_compile
-	use doc && cmake_build doc
+	if use doc; then
+		cmake_build doc
+	fi
 }
 
 src_test() {
