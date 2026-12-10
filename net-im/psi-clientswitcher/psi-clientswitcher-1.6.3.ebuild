@@ -6,3 +6,4 @@ EAPI=8
 inherit psi-plugin
 
 DESCRIPTION="Psi plugin: Client version masking"
+KEYWORDS="~amd64"

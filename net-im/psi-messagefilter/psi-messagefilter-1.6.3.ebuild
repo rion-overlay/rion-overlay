@@ -6,3 +6,4 @@ EAPI=8
 inherit psi-plugin
 
 DESCRIPTION="Psi plugin: Filter messages"
+KEYWORDS="~amd64"

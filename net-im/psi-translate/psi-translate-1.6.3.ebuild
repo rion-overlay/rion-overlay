@@ -6,3 +6,4 @@ EAPI=8
 inherit psi-plugin
 
 DESCRIPTION="Psi plugin: Correct incorrectly typed text"
+KEYWORDS="~amd64"

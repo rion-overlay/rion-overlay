@@ -6,3 +6,4 @@ EAPI=8
 inherit psi-plugin
 
 DESCRIPTION="Psi plugin: UI for advanced options"
+KEYWORDS="~amd64"

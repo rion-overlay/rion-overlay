@@ -6,3 +6,4 @@ EAPI=8
 inherit psi-plugin
 
 DESCRIPTION="Psi plugin: Translate QIP xStatus to XMPP moods"
+KEYWORDS="~amd64"

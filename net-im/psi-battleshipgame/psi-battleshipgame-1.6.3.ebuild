@@ -6,3 +6,4 @@ EAPI=8
 inherit psi-plugin
 
 DESCRIPTION="Psi plugin: Play Battleship with contacts"
+KEYWORDS="~amd64"

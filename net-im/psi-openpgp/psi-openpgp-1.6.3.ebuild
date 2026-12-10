@@ -6,5 +6,6 @@ EAPI=8
 inherit psi-plugin
 
 DESCRIPTION="Psi plugin: OpenPGP encryption and key management"
+KEYWORDS="~amd64"
 
 RDEPEND+=" app-crypt/gnupg"

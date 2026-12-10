@@ -6,6 +6,7 @@ EAPI=8
 inherit psi-plugin
 
 DESCRIPTION="Psi plugin: Set status while watching video"
+KEYWORDS="~amd64"
 
 DEPEND+=" dev-qt/qtbase:6[dbus,X] x11-libs/libX11 x11-libs/libxcb"
 RDEPEND="${DEPEND}"

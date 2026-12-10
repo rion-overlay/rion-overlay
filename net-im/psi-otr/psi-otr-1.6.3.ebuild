@@ -6,6 +6,7 @@ EAPI=8
 inherit psi-plugin
 
 DESCRIPTION="Psi plugin: Off-the-Record message encryption"
+KEYWORDS="~amd64"
 
 DEPEND+=" >=app-crypt/qca-3.3.0:3=[ssl]"
 RDEPEND="${DEPEND}"
