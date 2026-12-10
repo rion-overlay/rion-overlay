@@ -15,7 +15,7 @@
 	<use>
 		<flag name="aspell">Enable spellchecking using <pkg>app-text/aspell</pkg></flag>
 		<flag name="enchant">Enable spellchecking using <pkg>app-text/enchant</pkg></flag>
-		<flag name="extras">Enable Psi+ patchset</flag>
+		<flag name="extras">Build Psi with Psi+ branding</flag>
 		<flag name="hunspell">Enable spellchecking using <pkg>app-text/hunspell</pkg></flag>
 		<flag name="iconsets">Install additional iconsets, some of them have no clear licensing</flag>
 		<flag name="webengine">Enable themed, html-based chatlogs using <pkg>dev-qt/qtwebengine</pkg></flag>

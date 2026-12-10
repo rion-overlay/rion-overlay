@@ -1,11 +1,8 @@
-# Copyright 1999-2018 Gentoo Foundation
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
 
 inherit psi-plugin
 
-DESCRIPTION="Psi plugin for QIP xStatus to xmpp user moods translation"
-
-KEYWORDS=""
-IUSE=""
+DESCRIPTION="Psi plugin: Translate QIP xStatus to XMPP moods"

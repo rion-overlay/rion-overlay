@@ -3,15 +3,19 @@
 
 EAPI=8
 
-inherit cmake git-r3 xdg
+inherit cmake xdg
 
 DESCRIPTION="Native Qt client for Mattermost"
 HOMEPAGE="https://github.com/Ri0n/matterleast"
-EGIT_REPO_URI="https://github.com/Ri0n/matterleast.git"
-# Calls is currently developed on this branch.
-EGIT_BRANCH="feature/calls-gstreamer-ubuntu2404"
-QITE_COMMIT="a63234b6d3cd67235920554ad173fbc1a4f53956"
-SRC_URI="multimedia? (
+if [[ ${PV} == 9999 ]]; then
+	inherit git-r3
+	EGIT_REPO_URI="https://github.com/Ri0n/matterleast.git"
+else
+	SRC_URI="https://github.com/Ri0n/matterleast/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz"
+	KEYWORDS="~amd64"
+fi
+QITE_COMMIT="86a64536279f9463961e43129a57c4f7fa5c76ea"
+SRC_URI+=" multimedia? (
 	https://codeload.github.com/Ri0n/qite/tar.gz/${QITE_COMMIT} -> qite-${QITE_COMMIT}.tar.gz
 )"
 
@@ -23,10 +27,12 @@ BDEPEND="virtual/pkgconfig"
 DEPEND="
 	>=app-crypt/qca-3.0.10:3[ssl]
 	>=dev-libs/qtkeychain-0.17.0
-	dev-qt/qtbase:6[dbus,gui,network,sqlite,widgets]
+	dev-qt/qtbase:6[dbus,gui,network,sql,sqlite,widgets]
 	dev-qt/qtsvg:6
 	dev-qt/qtwebsockets:6
 	app-text/hunspell:=
+	x11-libs/libX11
+	x11-libs/libXScrnSaver
 	multimedia? ( dev-qt/qtmultimedia:6 )
 	calls? (
 		dev-libs/glib:2
@@ -50,20 +56,24 @@ RDEPEND="${DEPEND}
 
 src_unpack() {
 	default
-	git-r3_src_unpack
+	if [[ ${PV} == 9999 ]]; then
+		git-r3_src_unpack
+	fi
 }
 
 src_configure() {
 	local mycmakeargs=(
-		-DMATTERLEAST_VERSION=2.7
 		-DQT_6=ON
 		-DBUILD_TESTING=OFF
+		-DMATTERLEAST_USE_KEYCHAIN=ON
 		-DMATTERLEAST_REQUIRE_SYSTEM_KEYCHAIN=ON
+		-DMATTERLEAST_BUILD_QUICK_FRONTEND=OFF
 		-DMATTERLEAST_BUNDLED_QCA=OFF
 		-DFETCHCONTENT_FULLY_DISCONNECTED=ON
 		-DMATTERLEAST_BUILD_CALLS_GSTREAMER=$(usex calls)
 		-DBUILD_MULTIMEDIA=$(usex multimedia)
 	)
+	[[ ${PV} != 9999 ]] && mycmakeargs+=( -DMATTERLEAST_VERSION="${PV}" )
 	use multimedia && mycmakeargs+=(
 		-DFETCHCONTENT_SOURCE_DIR_MATTERLEAST_QITE="${WORKDIR}/qite-${QITE_COMMIT}"
 	)

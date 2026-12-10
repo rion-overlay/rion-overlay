@@ -3,20 +3,26 @@
 
 EAPI=8
 
-inherit cmake git-r3
+inherit cmake
 
 DESCRIPTION="XMPP network library used by Psi and AnyKeep"
 HOMEPAGE="https://github.com/psi-im/iris"
-EGIT_REPO_URI="https://github.com/psi-im/iris.git"
+if [[ ${PV} == 9999 ]]; then
+	inherit git-r3
+	EGIT_REPO_URI="https://github.com/psi-im/iris.git"
+else
+	SRC_URI="https://github.com/psi-im/iris/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz"
+	KEYWORDS="~amd64"
+fi
 
 LICENSE="LGPL-2.1"
 SLOT="0"
-KEYWORDS=""
 IUSE="+omemo +sctp"
 
 RDEPEND="
-	>=app-crypt/qca-3.0.10:3[ssl]
+	>=app-crypt/qca-3.0.11:3=[ssl]
 	dev-qt/qtbase:6[gui,network,xml]
+	>=net-libs/jdns-3.1.4:=[qt6]
 	sys-libs/zlib
 	omemo? ( >=net-libs/libomemo-c-0.5.1 )
 	sctp? ( net-libs/usrsctp )
@@ -33,6 +39,10 @@ src_configure() {
 		-DQT_DEFAULT_MAJOR_VERSION=6
 		-DIRIS_ENABLE_INSTALL=ON
 		-DIRIS_BUILD_TOOLS=OFF
+		-DIRIS_BUILD_TESTS=OFF
+		-DIRIS_ENABLE_JDNS=ON
+		-DIRIS_SYSTEM_JDNS=ON
+		-DFETCHCONTENT_FULLY_DISCONNECTED=ON
 		-DIRIS_BUNDLED_QCA=OFF
 		-DIRIS_SYSTEM_QCA=3
 		-DIRIS_ENABLE_OMEMO=$(usex omemo)
@@ -40,5 +50,6 @@ src_configure() {
 		-DIRIS_ENABLE_JINGLE_SCTP=$(usex sctp)
 		-DIRIS_BUNDLED_USRSCTP=OFF
 	)
+	[[ ${PV} != 9999 ]] && mycmakeargs+=( -DIRIS_VERSION="${PV}" )
 	cmake_src_configure
 }

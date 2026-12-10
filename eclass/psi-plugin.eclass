@@ -1,68 +1,50 @@
-# Copyright 1999-2017 Gentoo Foundation
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
-# $Header: $
 
 # @ECLASS: psi-plugin.eclass
 # @MAINTAINER:
-# Rion <rion4ik@gmail.com>
-# @BLURB: This eclass provides functions for build all plugin to net-im/psi
-# package
-# @DESCRIPTION:
-# This eclass provides functions build all plugin to net-im/psi
-# Original Author: Sergey Ilinykh <rion4ik@gmail.com>
-# Purpose:
+# rion4ik@gmail.com
+# @SUPPORTED_EAPIS: 8
+# @BLURB: Build one official Psi plugin against the installed SDK.
 
-###
-# variable declarations
-###
+inherit cmake
 
-MY_PN="${PN#psi-}plugin"
-
-###
-# Use scm or not ?
-###
-
-
-SCM=""
-if [ "${PV#9999}" != "${PV}" ] ; then
-	SCM="git-r3"
-	PLUGIN_DIR="${PLUGIN_DIR:-generic}"
+if [[ ${PV} == 9999 ]]; then
+	inherit git-r3
 	EGIT_REPO_URI="https://github.com/psi-im/plugins.git"
 	EGIT_CHECKOUT_DIR="${WORKDIR}/plugins"
-fi
-
-inherit cmake ${SCM}
-
-# general common
-
-HOMEPAGE="https://github.com/psi-im/"
-if [ "${PV#9999}" != "${PV}" ] ; then
-	SRC_URI=""
-	S="${WORKDIR}/plugins/${PLUGIN_DIR}/${MY_PN}"
+	S="${EGIT_CHECKOUT_DIR}"
 else
-	SRC_URI="http://rion-overlay.googlecode.com/files/${P}.tar.xz"
+	SRC_URI="https://github.com/psi-im/plugins/archive/refs/tags/${PV}.tar.gz -> psi-plugins-${PV}.tar.gz"
+	S="${WORKDIR}/plugins-${PV}"
+	KEYWORDS="~amd64"
 fi
 
+HOMEPAGE="https://github.com/psi-im/plugins"
 LICENSE="GPL-2"
 SLOT="0"
+IUSE="extras"
+RDEPEND="
+	>=net-im/psi-1.6_rc1:=[extras=]
+	dev-qt/qtbase:6[gui,network,widgets,xml]
+"
+DEPEND="${RDEPEND}"
 
-DEPEND="net-im/psi"
-RDEPEND="${DEPEND}"
-
-# Eclass exported functions
-EXPORT_FUNCTIONS src_unpack src_configure
-
-psi-plugin_src_unpack() {
-	if [ -n "$SCM" ]; then
-		git-r3_src_unpack
-	else
-		default
-	fi
-}
+EXPORT_FUNCTIONS src_configure
 
 psi-plugin_src_configure() {
+	local name=$(usex extras psi-plus psi)
 	local mycmakeargs=(
+		-DBUILD_PLUGINS="${PN#psi-}plugin"
+		-DBUILD_DEV_PLUGINS=OFF
+		-DUSE_QT6=ON
 		-DQT_DEFAULT_MAJOR_VERSION=6
+		-DPSI_PLUS=$(usex extras)
+		-DMAIN_PROGRAM_NAME="${name}"
+		-DPsiPluginsApi_DIR="${ESYSROOT}/usr/share/${name}/plugins"
+		-DPsiPluginsApi_INCLUDE_DIR="${ESYSROOT}/usr/include/${name}/plugins"
+		-DPLUGINS_INSTALL_PATH="${EPREFIX}/usr/$(get_libdir)/${name}/plugins"
+		-DFETCHCONTENT_FULLY_DISCONNECTED=ON
 	)
 	cmake_src_configure
 }
