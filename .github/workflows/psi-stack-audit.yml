@@ -45,7 +45,7 @@ jobs:
           # Model a desktop USE configuration consistently across transitive dependencies.
           printf '\nUSE="${USE} X"\n' >> /etc/portage/make.conf
           # No hardware drivers are needed for a dependency-only CI check.
-          printf '\nVIDEO_CARDS="-* vmware"\n' >> /etc/portage/make.conf
+          printf '\nVIDEO_CARDS="vmware"\n' >> /etc/portage/make.conf
           export ACCEPT_KEYWORDS="~amd64"
           export ACCEPT_LICENSE="*"
           export FEATURES="-ipc-sandbox -network-sandbox -pid-sandbox"
@@ -55,6 +55,7 @@ jobs:
           media-libs/freetype harfbuzz png
           media-libs/mesa -llvm -opencl -vulkan
           media-libs/libglvnd X
+          media-plugins/alsa-plugins pulseaudio
           dev-libs/qtkeychain keyring
           sys-libs/zlib minizip
           net-libs/libsrtp:2 openssl -nss
@@ -67,7 +68,7 @@ jobs:
           USE
           flags=$(sed -n 's/^IUSE="\(.*\)"/\1/p' /var/db/repos/rion/net-im/psi-plugins-meta/psi-plugins-meta-1.6.3.ebuild)
           echo "net-im/psi-plugins-meta -extras $(echo "$flags" | sed 's/^extras //')" >>/etc/portage/package.use/psi-audit
-          emerge --pretend --verbose --oneshot --backtrack=50 --autounmask=n '=net-im/matterleast-3.0::rion' '=net-im/psi-1.6_rc1::rion' '=net-libs/jdns-3.1.4::rion' '=net-libs/iris-1.6.6::rion' '=app-crypt/qca-3.5.0::rion' '=net-im/psimedia-1.2.3::rion' '=net-im/psi-plugins-meta-1.6.3::rion'
+          emerge --pretend --verbose --oneshot --update --newuse --deep --backtrack=50 --autounmask=n '=net-im/matterleast-3.0::rion' '=net-im/psi-1.6_rc1::rion' '=net-libs/jdns-3.1.4::rion' '=net-libs/iris-1.6.6::rion' '=app-crypt/qca-3.5.0::rion' '=net-im/psimedia-1.2.3::rion' '=net-im/psi-plugins-meta-1.6.3::rion'
           for path in /var/db/repos/rion/{net-im/psi*,net-im/matterleast,net-im/psimedia,net-libs/iris,net-libs/jdns,app-crypt/qca}/*-9999.ebuild; do
             [[ -f "$path" ]] || continue
             category=$(basename "$(dirname "$(dirname "$path")")")
@@ -78,5 +79,5 @@ jobs:
             [[ -f "$path" ]] || continue
             echo "net-im/$(basename "$(dirname "$path")") extras" >>/etc/portage/package.use/psi-audit
           done
-          emerge --pretend --verbose --oneshot --backtrack=50 --autounmask=n '=net-im/matterleast-9999::rion' '=net-im/psi-9999::rion' '=net-libs/jdns-9999::rion' '=net-libs/iris-9999::rion' '=app-crypt/qca-9999::rion' '=net-im/psimedia-9999::rion' '=net-im/psi-plugins-meta-9999::rion'
+          emerge --pretend --verbose --oneshot --update --newuse --deep --backtrack=50 --autounmask=n '=net-im/matterleast-9999::rion' '=net-im/psi-9999::rion' '=net-libs/jdns-9999::rion' '=net-libs/iris-9999::rion' '=app-crypt/qca-9999::rion' '=net-im/psimedia-9999::rion' '=net-im/psi-plugins-meta-9999::rion'
           GENTOO
