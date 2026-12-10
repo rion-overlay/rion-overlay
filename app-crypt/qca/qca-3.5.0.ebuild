@@ -29,8 +29,8 @@ RDEPEND="
 	gpg? ( app-crypt/gnupg )
 	nss? ( dev-libs/nss )
 	pkcs11? (
-		>=dev-libs/openssl-1.1
-		dev-libs/pkcs11-helper
+		>=dev-libs/openssl-1.1:=
+		dev-libs/pkcs11-helper:=
 	)
 	sasl? ( dev-libs/cyrus-sasl:2 )
 	ssl? ( >=dev-libs/openssl-1.1:= )
@@ -42,7 +42,6 @@ BDEPEND="
 	virtual/pkgconfig
 	doc? (
 		app-text/doxygen[dot]
-		virtual/latex-base
 	)
 "
 
@@ -51,6 +50,9 @@ qca_plugin_use() {
 }
 
 src_configure() {
+	if use debug; then
+		CMAKE_BUILD_TYPE=Debug
+	fi
 	local mycmakeargs=(
 		-DBUILD_WITH_QT6=ON
 		-DBUILD_SHARED_LIBS=ON

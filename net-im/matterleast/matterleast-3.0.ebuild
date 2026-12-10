@@ -24,18 +24,17 @@ fi
 
 LICENSE="LGPL-3+ multimedia? ( Apache-2.0 )"
 SLOT="0"
-IUSE="+calls +multimedia"
+IUSE="+calls +multimedia X"
 
 BDEPEND="virtual/pkgconfig"
 DEPEND="
 	>=app-crypt/qca-3.0.10:3=[ssl]
 	>=dev-libs/qtkeychain-0.17.0:=
-	dev-qt/qtbase:6[dbus,gui,network,sql,sqlite,ssl,widgets]
+	dev-qt/qtbase:6[dbus,gui,network,sql,sqlite,ssl,widgets,X?]
 	dev-qt/qtsvg:6
 	dev-qt/qtwebsockets:6
 	app-text/hunspell:=
-	x11-libs/libX11
-	x11-libs/libXScrnSaver
+	X? ( x11-libs/libX11 x11-libs/libXScrnSaver )
 	multimedia? ( dev-qt/qtmultimedia:6 )
 	calls? (
 		dev-libs/glib:2
@@ -67,7 +66,7 @@ src_unpack() {
 		if use multimedia; then
 			# The live ebuild follows the Qite revision pinned by the checked-out source.
 			local qite_commit
-			qite_commit=$(sed -nE 's/^[[:space:]]*GIT_TAG ([0-9a-f]{40})\)?[[:space:]]*$/\1/p' "${S}/CMakeLists.txt")
+			qite_commit=$(sed -nE '/FetchContent_Declare\(matterleast_qite/,/FetchContent_MakeAvailable\(matterleast_qite\)/s/^[[:space:]]*GIT_TAG ([0-9a-f]{40})\)?[[:space:]]*$/\1/p' "${S}/CMakeLists.txt")
 			[[ ${qite_commit} =~ ^[0-9a-f]{40}$ ]] || die "Cannot determine pinned Qite revision"
 			(
 				EGIT_REPO_URI="https://github.com/Ri0n/qite.git"
@@ -88,6 +87,7 @@ src_configure() {
 		-DMATTERLEAST_USE_KEYCHAIN=ON
 		-DMATTERLEAST_REQUIRE_SYSTEM_KEYCHAIN=ON
 		-DMATTERLEAST_BUILD_QUICK_FRONTEND=OFF
+		-DCMAKE_DISABLE_FIND_PACKAGE_X11=$(usex X OFF ON)
 		-DMATTERLEAST_BUNDLED_QCA=OFF
 		-DFETCHCONTENT_FULLY_DISCONNECTED=ON
 		-DMATTERLEAST_BUILD_CALLS_GSTREAMER=$(usex calls)

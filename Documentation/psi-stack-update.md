@@ -21,3 +21,7 @@ plugin SDK paths, fetch reachable release tags in version-sensitive live
 packages, follow the live MatterLeast source's Qite pin, declare the missing
 GStreamer video factories, require SRTP with an AES-GCM-capable crypto
 backend, and keep Psi+ branding consistent across the meta package.
+
+Additional review: document plugin USE flags, restore the ICU requirement and
+Albanian locale in Psi, make debug flags effective, and make X11 and Wayland
+capture dependencies explicit rather than autodetecting undeclared libraries.

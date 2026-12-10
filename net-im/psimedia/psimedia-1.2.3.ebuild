@@ -18,24 +18,24 @@ fi
 
 LICENSE="GPL-2"
 SLOT="0"
-IUSE="demo extras +psi"
+IUSE="demo extras +psi X wayland"
 REQUIRED_USE="|| ( demo psi ) extras? ( psi )"
 
 BDEPEND="virtual/pkgconfig"
 RDEPEND="
 	dev-libs/glib:2
-	dev-qt/qtbase:6[dbus,gui,widgets]
+	dev-qt/qtbase:6[dbus,gui,widgets,X?]
 	media-libs/gstreamer:1.0
 	media-libs/gst-plugins-base:1.0
 	media-libs/gst-plugins-good:1.0
 	|| ( net-libs/libsrtp:2=[openssl] net-libs/libsrtp:2=[nss] )
-	x11-libs/libX11
-	x11-libs/libXrandr
+	X? ( x11-libs/libX11 x11-libs/libXrandr )
 	media-plugins/gst-plugins-jpeg:1.0
 	media-plugins/gst-plugins-opus:1.0
 	media-plugins/gst-plugins-v4l2:1.0
 	media-plugins/gst-plugins-vpx:1.0
-	media-plugins/gst-plugins-ximagesrc:1.0
+	X? ( media-plugins/gst-plugins-ximagesrc:1.0 )
+	wayland? ( media-video/pipewire[gstreamer] sys-apps/xdg-desktop-portal )
 	psi? ( >=net-im/psi-1.6_rc1:=[extras=] )
 "
 DEPEND="${RDEPEND}"
@@ -47,6 +47,7 @@ src_configure() {
 		-DBUILD_PSIPLUGIN=$(usex psi)
 		-DPSIMEDIA_ENABLE_SRTP=ON
 		-DPSIMEDIA_BUILD_TESTS=OFF
+		-DCMAKE_DISABLE_FIND_PACKAGE_X11=$(usex X OFF ON)
 		-DUSE_QT6=ON
 		-DQT_DEFAULT_MAJOR_VERSION=6
 		-DLIB_SUFFIX=$(get_libdir | sed 's/^lib//')

@@ -3,7 +3,7 @@
 
 EAPI=8
 
-PLOCALES="be bg ca cs de el en eo es et fa fi fr he hu it ja kk mk nl pl pt_BR pt ru sk sl sr@latin sv sw uk ur_PK vi zh_CN zh_TW"
+PLOCALES="be bg ca cs de el en eo es et fa fi fr he hu it ja kk mk nl pl pt_BR pt ru sk sl sq sr@latin sv sw uk ur_PK vi zh_CN zh_TW"
 PLOCALE_BACKUP="en"
 
 inherit cmake plocale xdg
@@ -81,6 +81,9 @@ src_prepare() {
 }
 
 src_configure() {
+	if use debug; then
+		CMAKE_BUILD_TYPE=Debug
+	fi
 	local mycmakeargs=(
 		-DPRODUCTION=$( [[ ${PV} == 9999 ]] && echo OFF || echo ON )
 		-DUSE_CCACHE=OFF
