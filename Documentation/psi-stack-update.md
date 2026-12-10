@@ -10,7 +10,7 @@ The two obsolete plugin packages (Juick and Screenshot) are removed because
 their directories are absent from both the current release and master.
 Battleship and Skins are available separately and through the meta package.
 
-Before merging, regenerate thin Manifests from real distfiles and check the
-new ebuilds on Gentoo. Do not invent or copy checksums from different
-archives. Suggested verification: pkgcheck scan, then emerge --pretend for
-release and live configurations and build/test the selected packages.
+Thin Manifests were generated from downloaded upstream distfiles using
+BLAKE2B and SHA512. The update also passed Bash syntax checks. Full Gentoo
+verification remains necessary: run pkgcheck scan, emerge --pretend for
+release and live configurations, and build/test the selected packages.
