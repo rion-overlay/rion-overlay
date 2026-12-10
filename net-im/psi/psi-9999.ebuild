@@ -25,7 +25,7 @@ SRC_URI+=" iconsets? (
 )"
 
 LICENSE="GPL-2 iconsets? ( all-rights-reserved )"
-SLOT="0"
+SLOT="0/${PV}"
 IUSE="aspell dbus debug doc enchant extras +hunspell iconsets keyring X"
 REQUIRED_USE="?? ( aspell enchant hunspell ) iconsets? ( extras )"
 RESTRICT="test iconsets? ( bindist )"
@@ -109,7 +109,7 @@ src_configure() {
 
 src_compile() {
 	cmake_src_compile
-	use doc && cmake_build -C doc api_public
+	use doc && cmake_build api_public
 }
 
 src_install() {

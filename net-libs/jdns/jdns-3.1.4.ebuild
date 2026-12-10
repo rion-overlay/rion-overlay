@@ -23,9 +23,7 @@ RESTRICT="!test? ( test )"
 REQUIRED_USE="test? ( qt6 )"
 
 RDEPEND="qt6? ( dev-qt/qtbase:6[network] )"
-DEPEND="${RDEPEND}
-	test? ( dev-qt/qtbase:6[testlib] )
-"
+DEPEND="${RDEPEND}"
 
 src_configure() {
 	local mycmakeargs=(
