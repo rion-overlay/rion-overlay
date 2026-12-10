@@ -44,12 +44,17 @@ jobs:
           REPOS
           # Model a desktop USE configuration consistently across transitive dependencies.
           printf '\nUSE="${USE} X"\n' >> /etc/portage/make.conf
+          # No hardware drivers are needed for a dependency-only CI check.
+          printf '\nVIDEO_CARDS="-* vmware"\n' >> /etc/portage/make.conf
           export ACCEPT_KEYWORDS="~amd64"
           export ACCEPT_LICENSE="*"
           export FEATURES="-ipc-sandbox -network-sandbox -pid-sandbox"
           cat >/etc/portage/package.use/psi-audit <<'USE'
           dev-qt/qtbase X gui widgets dbus network concurrent sql sqlite ssl icu xml
           media-video/pipewire gstreamer
+          media-libs/freetype harfbuzz png
+          media-libs/mesa -llvm -opencl -vulkan
+          media-libs/libglvnd X
           dev-libs/qtkeychain keyring
           sys-libs/zlib minizip
           net-libs/libsrtp:2 openssl -nss
