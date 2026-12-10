@@ -10,6 +10,7 @@
     and emerge this package
   </longdescription>
   <use>
+    <flag name="extras">Build plugins for the Psi+ branded client</flag>
     <flag name="attention">Send attention requests (XEP-0224)</flag>
     <flag name="autoreply">Automatic replies</flag>
     <flag name="battleshipgame">Play Battleship with contacts</flag>

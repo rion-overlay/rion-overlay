@@ -14,3 +14,10 @@ Thin Manifests were generated from downloaded upstream distfiles using
 BLAKE2B and SHA512. The update also passed Bash syntax checks. Full Gentoo
 verification remains necessary: run pkgcheck scan, emerge --pretend for
 release and live configurations, and build/test the selected packages.
+
+Audit follow-up: use the parent directory for QCA_PLUGIN_PATH (QCA adds
+crypto itself), honor Gentoo's library directory for QCA and installed
+plugin SDK paths, fetch reachable release tags in version-sensitive live
+packages, follow the live MatterLeast source's Qite pin, declare the missing
+GStreamer video factories, require SRTP with an AES-GCM-capable crypto
+backend, and keep Psi+ branding consistent across the meta package.

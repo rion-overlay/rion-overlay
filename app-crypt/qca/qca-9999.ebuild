@@ -3,12 +3,13 @@
 
 EAPI=8
 
-inherit cmake out-of-source-utils
+inherit cmake out-of-source-utils qt-utils
 
 DESCRIPTION="Qt Cryptographic Architecture (QCA), Psi fork"
 HOMEPAGE="https://github.com/psi-im/qca"
 if [[ ${PV} == 9999 ]]; then
 	inherit git-r3
+	EGIT_MIN_CLONE_TYPE="single+tags"
 	EGIT_REPO_URI="https://github.com/psi-im/qca.git"
 else
 	SRC_URI="https://github.com/psi-im/qca/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz"
@@ -55,9 +56,9 @@ src_configure() {
 		-DBUILD_SHARED_LIBS=ON
 		-DBUILD_OSSL_STATIC_PROVIDER=OFF
 		-DBUILD_PLUGINS=none
-		-DCMAKE_CXX_VISIBILITY_PRESET=hidden
-		-DCMAKE_VISIBILITY_INLINES_HIDDEN=ON
 		-DQCA_SUFFIX=qt6
+		-DLIB_SUFFIX=$(get_libdir | sed 's/^lib//')
+		-DQCA_FEATURE_INSTALL_DIR="${EPREFIX}$(qt_get_mkspecsdir 6)/features"
 		$(qca_plugin_use botan)
 		$(qca_plugin_use gcrypt)
 		$(qca_plugin_use gpg gnupg)
@@ -76,7 +77,9 @@ src_configure() {
 
 src_compile() {
 	cmake_src_compile
-	use doc && cmake_build doc
+	if use doc; then
+		cmake_build doc
+	fi
 }
 
 src_test() {

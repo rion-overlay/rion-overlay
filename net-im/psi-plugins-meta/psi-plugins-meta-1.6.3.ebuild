@@ -10,8 +10,9 @@ SLOT="0"
 if [[ ${PV} != 9999 ]]; then
 	KEYWORDS="~amd64"
 fi
-IUSE="attention autoreply battleshipgame birthdayreminder chess cleaner clientswitcher conferencelogger contentdownloader enummessages extendedmenu extendedoptions gomokugame historykeeper image imagepreview jabberdisk messagefilter openpgp otr pepchangenotify qipxstatuses skins stopspam storagenotes translate videostatus watcher"
+IUSE="extras attention autoreply battleshipgame birthdayreminder chess cleaner clientswitcher conferencelogger contentdownloader enummessages extendedmenu extendedoptions gomokugame historykeeper image imagepreview jabberdisk messagefilter openpgp otr pepchangenotify qipxstatuses skins stopspam storagenotes translate videostatus watcher"
 RDEPEND=""
 for plugin in ${IUSE}; do
-	RDEPEND+=" ${plugin}? ( ~net-im/psi-${plugin}-${PV} )"
+	[[ ${plugin} == extras ]] && continue
+	RDEPEND+=" ${plugin}? ( ~net-im/psi-${plugin}-${PV}[extras=] )"
 done

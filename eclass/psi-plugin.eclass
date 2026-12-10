@@ -3,9 +3,12 @@
 
 # @ECLASS: psi-plugin.eclass
 # @MAINTAINER:
-# rion4ik@gmail.com
+# Rion <rion4ik@gmail.com>
 # @SUPPORTED_EAPIS: 8
 # @BLURB: Build one official Psi plugin against the installed SDK.
+# @DESCRIPTION:
+# Builds a single plugin from the official source tree using the installed
+# Psi or Psi+ SDK, with matching branding and Qt major version.
 
 inherit cmake
 
@@ -17,7 +20,6 @@ if [[ ${PV} == 9999 ]]; then
 else
 	SRC_URI="https://github.com/psi-im/plugins/archive/refs/tags/${PV}.tar.gz -> psi-plugins-${PV}.tar.gz"
 	S="${WORKDIR}/plugins-${PV}"
-	KEYWORDS="~amd64"
 fi
 
 HOMEPAGE="https://github.com/psi-im/plugins"
@@ -40,6 +42,7 @@ psi-plugin_src_configure() {
 		-DUSE_QT6=ON
 		-DQT_DEFAULT_MAJOR_VERSION=6
 		-DPSI_PLUS=$(usex extras)
+		-DLIB_SUFFIX=$(get_libdir | sed 's/^lib//')
 		-DMAIN_PROGRAM_NAME="${name}"
 		-DPsiPluginsApi_DIR="${ESYSROOT}/usr/share/${name}/plugins"
 		-DPsiPluginsApi_INCLUDE_DIR="${ESYSROOT}/usr/include/${name}/plugins"

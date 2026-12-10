@@ -9,6 +9,7 @@ DESCRIPTION="XMPP network library used by Psi and AnyKeep"
 HOMEPAGE="https://github.com/psi-im/iris"
 if [[ ${PV} == 9999 ]]; then
 	inherit git-r3
+	EGIT_MIN_CLONE_TYPE="single+tags"
 	EGIT_REPO_URI="https://github.com/psi-im/iris.git"
 else
 	SRC_URI="https://github.com/psi-im/iris/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz"
@@ -24,8 +25,8 @@ RDEPEND="
 	dev-qt/qtbase:6[gui,network,xml]
 	>=net-libs/jdns-3.1.4:=[qt6]
 	sys-libs/zlib
-	omemo? ( >=net-libs/libomemo-c-0.5.1 )
-	sctp? ( net-libs/usrsctp )
+	omemo? ( >=net-libs/libomemo-c-0.5.1:= )
+	sctp? ( net-libs/usrsctp:= )
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

@@ -13,6 +13,7 @@ HOMEPAGE="https://psi-im.org"
 PSI_RESOURCES_COMMIT="73c63cedb8ce88cbad3fd094ec21ca8945dc7f80"
 if [[ ${PV} == 9999 ]]; then
 	inherit git-r3
+	EGIT_MIN_CLONE_TYPE="single+tags"
 	EGIT_REPO_URI="https://github.com/psi-im/psi.git"
 	EGIT_SUBMODULES=( 3rdparty/http-parser 3rdparty/qhttp 3rdparty/qite 3rdparty/qsourcehighlite )
 else
@@ -41,14 +42,14 @@ RDEPEND="
 	>=app-crypt/qca-3.3.0:3=[ssl]
 	net-libs/usrsctp:=
 	sys-libs/zlib[minizip]
-	dev-qt/qtbase:6[concurrent,dbus?,gui,network,sql,sqlite,widgets,X?,xml]
+	dev-qt/qtbase:6[concurrent,dbus?,gui,icu,network,sql,sqlite,ssl,widgets,X?,xml]
 	dev-qt/qtmultimedia:6
 	dev-qt/qtsvg:6
 	dev-qt/qtimageformats:6
 	aspell? ( app-text/aspell )
 	enchant? ( app-text/enchant:2 )
 	hunspell? ( app-text/hunspell:= )
-	keyring? ( dev-libs/qtkeychain )
+	keyring? ( dev-libs/qtkeychain:= )
 	X? ( x11-libs/libX11 x11-libs/libxcb x11-libs/libXScrnSaver )
 "
 DEPEND="${RDEPEND}"
@@ -83,6 +84,9 @@ src_configure() {
 	local mycmakeargs=(
 		-DPRODUCTION=$( [[ ${PV} == 9999 ]] && echo OFF || echo ON )
 		-DUSE_CCACHE=OFF
+		-DBUNDLED_KEYCHAIN=OFF
+		-DENABLE_OMEMO=ON
+		-DENABLE_AVCALL=ON
 		-DUSE_ASPELL=$(usex aspell)
 		-DUSE_ENCHANT=$(usex enchant)
 		-DUSE_HUNSPELL=$(usex hunspell)
@@ -109,7 +113,9 @@ src_configure() {
 
 src_compile() {
 	cmake_src_compile
-	use doc && cmake_build api_public
+	if use doc; then
+		emake -C doc api_public
+	fi
 }
 
 src_install() {
@@ -120,6 +126,8 @@ src_install() {
 	newdoc iconsets/roster/README README.roster
 	newdoc iconsets/system/README README.system
 	newdoc certs/README README.certs
-	use doc && HTML_DOCS=( "${BUILD_DIR}/doc/api/." )
+	if use doc; then
+		HTML_DOCS=( "${S}/doc/api/public/." )
+	fi
 	einstalldocs
 }

@@ -28,7 +28,7 @@ RDEPEND="
 	media-libs/gstreamer:1.0
 	media-libs/gst-plugins-base:1.0
 	media-libs/gst-plugins-good:1.0
-	>=net-libs/libsrtp-2.0:=
+	|| ( net-libs/libsrtp:2=[openssl] net-libs/libsrtp:2=[nss] )
 	x11-libs/libX11
 	x11-libs/libXrandr
 	media-plugins/gst-plugins-jpeg:1.0
@@ -51,5 +51,13 @@ src_configure() {
 		-DQT_DEFAULT_MAJOR_VERSION=6
 		-DLIB_SUFFIX=$(get_libdir | sed 's/^lib//')
 	)
+	if use psi; then
+		local name=$(usex extras psi-plus psi)
+		mycmakeargs+=(
+			-DPsiPluginsApi_DIR="${ESYSROOT}/usr/share/${name}/plugins"
+			-DPsiPluginsApi_INCLUDE_DIR="${ESYSROOT}/usr/include/${name}/plugins"
+			-DPLUGINS_INSTALL_PATH="${EPREFIX}/usr/$(get_libdir)/${name}/plugins"
+		)
+	fi
 	cmake_src_configure
 }

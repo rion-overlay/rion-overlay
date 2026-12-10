@@ -1,3 +1,31 @@
-net-im/psi plugins iconsets extras webkit jingle
+net-im/psi extras iconsets
 net-im/psimedia extras
-net-im/psi-plugins-meta attention autoreply birthdayreminder captchaforms chess cleaner clientswitcher conferencelogger contentdownloader extendedoptions extendedmenu gmailservice historykeeper icqdie image juick -otr pepchangenotify psto qipxstatuses screenshot skins stopspam storagenotes translate videostatus watcher
+net-im/psi-plugins-meta extras attention autoreply battleshipgame birthdayreminder chess cleaner clientswitcher conferencelogger contentdownloader enummessages extendedmenu extendedoptions gomokugame historykeeper image imagepreview jabberdisk messagefilter openpgp pepchangenotify qipxstatuses skins stopspam storagenotes translate videostatus watcher -otr
+net-im/psi-attention extras
+net-im/psi-autoreply extras
+net-im/psi-battleshipgame extras
+net-im/psi-birthdayreminder extras
+net-im/psi-chess extras
+net-im/psi-cleaner extras
+net-im/psi-clientswitcher extras
+net-im/psi-conferencelogger extras
+net-im/psi-contentdownloader extras
+net-im/psi-enummessages extras
+net-im/psi-extendedmenu extras
+net-im/psi-extendedoptions extras
+net-im/psi-gomokugame extras
+net-im/psi-historykeeper extras
+net-im/psi-image extras
+net-im/psi-imagepreview extras
+net-im/psi-jabberdisk extras
+net-im/psi-messagefilter extras
+net-im/psi-openpgp extras
+net-im/psi-otr extras
+net-im/psi-pepchangenotify extras
+net-im/psi-qipxstatuses extras
+net-im/psi-skins extras
+net-im/psi-stopspam extras
+net-im/psi-storagenotes extras
+net-im/psi-translate extras
+net-im/psi-videostatus extras
+net-im/psi-watcher extras
